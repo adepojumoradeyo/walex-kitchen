@@ -136,7 +136,7 @@ export default function Home() {
             </p>
 
             <p className="text-xs text-gray-400 mt-4">
-              © {new Date().getFullYear()} Walex Kitchen. All rights reserved.
+              © 2026 Walex Kitchen. All rights reserved.
             </p>
           </div>
         </div>

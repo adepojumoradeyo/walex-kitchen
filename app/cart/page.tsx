@@ -94,7 +94,7 @@ export default function CartPage() {
             </h2>
 
             <WhatsAppOrderButton
-              phoneNumber="2348101831693"
+              phoneNumber="2348060072118"
               message={orderMessage}
               onOrder={clearCart}
             />
