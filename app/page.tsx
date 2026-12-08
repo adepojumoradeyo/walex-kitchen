@@ -10,7 +10,7 @@ export default function Home() {
   const { selectedItems, updateQuantity, totalItems } = useCart();
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-black">
       {/* Navigation */}
       <nav className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5">
         <Link href="/" className="text-2xl font-bold text-red-100">
@@ -43,13 +43,12 @@ export default function Home() {
               Welcome To
             </span>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-red-100 leading-tight mt-3 mb-5">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-red-100 leading-tight">
               Walex Kitchen
             </h1>
 
-            <p className="text-white text-base sm:text-lg max-w-lg mx-auto md:mx-0 mt-3">
-              Delicious Nigerian meals, freshly prepared with love. Enjoy the
-              taste of home with every bite!
+            <p className="text-white text-base sm:text-lg max-w-lg mx-auto md:mx-0">
+              A place where expectation meet satisfaction.
             </p>
 
             <Link
@@ -106,8 +105,8 @@ export default function Home() {
               <MenuItem
                 key={item.id}
                 item={item}
-                quantity={selectedItems[item.id] || 0}
-                onQuantityChange={(qty) => updateQuantity(item.id, qty)}
+                selectedItems={selectedItems}
+                onQuantityChange={updateQuantity}
               />
             ))}
           </div>
@@ -116,26 +115,26 @@ export default function Home() {
 
       {/* Footer */}
       <footer
-        className="mt-20 bg-yellow-800 text-gray-200
-  rounded-t-[3rem] px-6 py-12"
+        className="mt-5 bg-yellow-800 text-gray-200
+  rounded-t-[3rem] px-6 py-8"
       >
         <div className="max-w-6xl mx-auto text-center">
           <h2 className="text-2xl font-bold text-yellow-500 mb-3">
             Walex Kitchen
           </h2>
 
-          <p className="text-sm text-gray-300 mb-6">
+          <p className="text-sm mb-6">
             Delicious Nigerian meals, freshly prepared with love.
           </p>
 
           <div className="border-t border-orange-900 pt-6">
-            <p className="text-sm text-gray-300">Designed & Developed by</p>
+            <p className="text-sm">Designed & Developed by</p>
 
             <p className="text-lg font-bold text-yellow-500 mt-1">
               Adepoju A. M.
             </p>
 
-            <p className="text-xs text-gray-400 mt-4">
+            <p className="text-xs mt-4">
               © 2026 Walex Kitchen. All rights reserved.
             </p>
           </div>

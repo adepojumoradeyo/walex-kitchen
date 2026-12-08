@@ -7,35 +7,43 @@ import {
   useState,
   ReactNode,
 } from "react";
-
 import { menuItems } from "../data/menu";
 
-export function getPrice(price: string | number): number {
-  if (typeof price === "number") return price;
-
-  return Number(price.replace(/[^\d.]/g, ""));
-}
-
-type SelectedItems = {
-  [key: number]: number;
-};
+type SelectedItems = Record<string, number>;
 
 type CartContextType = {
   selectedItems: SelectedItems;
-  updateQuantity: (id: number, quantity: number) => void;
-  clearCart: () => void;
+  updateQuantity: (cartKey: string, quantity: number) => void;
   totalItems: number;
   totalPrice: number;
   orderMessage: string;
+  clearCart: () => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+export function getPrice(price: string | number): number {
+  if (typeof price === "number") return price;
+  return Number(price.replace(/[^\d.]/g, ""));
+}
+
+export function getCartKey(itemId: number, variantId?: string) {
+  return variantId ? `${itemId}:${variantId}` : String(itemId);
+}
+
+const getItemPrice = (itemId: number, variantId: string) => {
+  const item = menuItems.find((item) => item.id === itemId);
+  if (!item) return 0;
+
+  const variant = item.variants?.find((v) => v.id === variantId);
+
+  return variant ? variant.price : getPrice(item.price);
+};
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [selectedItems, setSelectedItems] = useState<SelectedItems>({});
   const [hydrated, setHydrated] = useState(false);
 
-  // Load saved cart when the page opens
   useEffect(() => {
     const savedCart = localStorage.getItem("walex-cart");
 
@@ -51,21 +59,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // Save cart whenever it changes
   useEffect(() => {
     if (hydrated) {
       localStorage.setItem("walex-cart", JSON.stringify(selectedItems));
     }
   }, [selectedItems, hydrated]);
 
-  const updateQuantity = (id: number, quantity: number) => {
+  const updateQuantity = (cartKey: string, quantity: number) => {
     setSelectedItems((prev) => {
       const updated = { ...prev };
 
       if (quantity <= 0) {
-        delete updated[id];
+        delete updated[cartKey];
       } else {
-        updated[id] = quantity;
+        updated[cartKey] = quantity;
       }
 
       return updated;
@@ -78,33 +85,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const totalPrice = Object.entries(selectedItems).reduce(
-    (total, [id, quantity]) => {
-      const item = menuItems.find((item) => item.id === Number(id));
+    (total, [cartKey, quantity]) => {
+      const [id, variantId = "default"] = cartKey.split(":");
 
-      return total + (item ? getPrice(item.price) * quantity : 0);
+      return total + getItemPrice(Number(id), variantId) * quantity;
     },
     0,
   );
 
   let orderMessage = "Hello! I want to order:\n";
 
-  for (const [id, quantity] of Object.entries(selectedItems)) {
+  for (const [cartKey, quantity] of Object.entries(selectedItems)) {
+    const [id, variantId = "default"] = cartKey.split(":");
+
     const item = menuItems.find((item) => item.id === Number(id));
 
     if (item) {
-      orderMessage += `- ${item.name} x${quantity}\n`;
+      const variant = item.variants?.find((v) => v.id === variantId);
+
+      const price = getItemPrice(item.id, variantId);
+
+      orderMessage += `- ${item.name}${variant ? ` (${variant.label})` : ""} x${quantity} - ₦${(price * quantity).toLocaleString("en-NG")}\n`;
     }
   }
 
   orderMessage += `\nTotal: ₦${totalPrice.toLocaleString("en-NG")}`;
-
-  function getPrice(price: number | string): number {
-    if (typeof price === "number") {
-      return price;
-    }
-
-    return Number(price.replace(/[^\d.]/g, ""));
-  }
 
   const clearCart = () => {
     setSelectedItems({});
@@ -116,10 +121,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         selectedItems,
         updateQuantity,
-        clearCart,
         totalItems,
         totalPrice,
         orderMessage,
+        clearCart,
       }}
     >
       {children}

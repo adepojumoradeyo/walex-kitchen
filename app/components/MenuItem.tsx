@@ -1,18 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { MenuItem as MenuItemType } from "../data/menu";
+import { getCartKey } from "../context/CartContext";
 
 interface Props {
   item: MenuItemType;
-  quantity: number;
-  onQuantityChange: (quantity: number) => void;
+  selectedItems: Record<string, number>;
+  onQuantityChange: (cartKey: string, quantity: number) => void;
 }
 
-export default function MenuItem({ item, quantity, onQuantityChange }: Props) {
+export default function MenuItem({
+  item,
+  selectedItems,
+  onQuantityChange,
+}: Props) {
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    item.variants?.[0]?.id ?? "",
+  );
+
+  const selectedVariant = item.variants?.find(
+    (variant) => variant.id === selectedVariantId,
+  );
+
+  const cartKey = getCartKey(item.id, selectedVariantId || undefined);
+  const quantity = selectedItems[cartKey] || 0;
+
+  const price = selectedVariant ? selectedVariant.price : item.price;
+
   return (
-    <article className="flex flex-col h-full overflow-hidden rounded-2xl border border-orange-800  shadow-md hover:shadow-xl hover:border-yellow-700 transition-all duration-300">
-      {/* Food Image */}
+    <article className="group flex flex-col h-full overflow-hidden rounded-2xl border border-orange-950 bg-black shadow-md hover:shadow-xl hover:border-yellow-700 transition-all duration-300">
       <div className="relative w-full aspect-[4/3] overflow-hidden">
         <Image
           src={item.image}
@@ -27,7 +45,6 @@ export default function MenuItem({ item, quantity, onQuantityChange }: Props) {
         </span>
       </div>
 
-      {/* Food Details */}
       <div className="flex flex-col flex-1 p-5">
         <h3 className="text-xl font-bold text-gray-50 mb-2">{item.name}</h3>
 
@@ -35,45 +52,61 @@ export default function MenuItem({ item, quantity, onQuantityChange }: Props) {
           {item.description}
         </p>
 
-        {/* Price */}
+        {item.variants && (
+          <div className="mt-4">
+            <label className="block text-xs text-gray-300 mb-2">
+              Choose size:
+            </label>
+
+            <select
+              value={selectedVariantId}
+              onChange={(e) => setSelectedVariantId(e.target.value)}
+              className="w-full bg-black border-2 border-yellow-600 text-yellow-400 rounded-lg p-1 focus:outline-none focus:border-yellow-400 text-xs"
+            >
+              {item.variants.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  {variant.label} - ₦{variant.price.toLocaleString("en-NG")}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div className="mt-4 pt-3 border-t border-orange-950">
-          <p className="text-lg font-bold text-yellow-500">{item.price}</p>
+          <p className="text-lg font-bold text-yellow-500">
+            {typeof price === "number"
+              ? `₦${price.toLocaleString("en-NG")}`
+              : price}
+          </p>
         </div>
 
-        {/* Quantity Controls */}
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="text-sm text-gray-300 font-medium">Quantity</span>
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => onQuantityChange(Math.max(0, quantity - 1))}
+              onClick={() => onQuantityChange(cartKey, quantity - 1)}
               disabled={quantity === 0}
-              className="w-9 h-9 flex items-center justify-center bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              className="w-9 h-9 flex items-center justify-center bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed"
               type="button"
-              aria-label={`Decrease quantity of ${item.name}`}
             >
               -
             </button>
 
-            <span
-              className="w-7 text-center text-gray-50 font-bold"
-              aria-live="polite"
-            >
+            <span className="w-7 text-center text-gray-50 font-bold">
               {quantity}
             </span>
 
             <button
-              onClick={() => onQuantityChange(quantity + 1)}
-              className="w-9 h-9 flex items-center justify-center bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition"
+              onClick={() => onQuantityChange(cartKey, quantity + 1)}
+              className="w-9 h-9 flex items-center justify-center bg-yellow-600 text-white rounded-lg hover:bg-yellow-700"
               type="button"
-              aria-label={`Increase quantity of ${item.name}`}
             >
               +
             </button>
           </div>
         </div>
 
-        {/* Add to Cart Feedback */}
         {quantity > 0 && (
           <p className="text-xs text-yellow-500 mt-3 text-center font-medium">
             {quantity} {quantity === 1 ? "item" : "items"} added to cart
