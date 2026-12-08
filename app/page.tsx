@@ -13,10 +13,6 @@ export default function Home() {
     <main className="min-h-screen bg-black">
       {/* Navigation */}
       <nav className="flex items-center justify-between px-5 sm:px-8 lg:px-12 py-5">
-        <Link href="/" className="text-2xl font-bold text-red-100">
-          Walex Kitchen<span className="text-yellow-600">.</span>
-        </Link>
-
         <Link
           href="/cart"
           className="fixed bottom-6 right-5 z-50 flex items-center gap-3
